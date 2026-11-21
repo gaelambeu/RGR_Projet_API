@@ -1,0 +1,6 @@
+#!/Users/admin/COURS_M2/Grabejov_topic/RGR_Projet_API/orderflow/orderflow-venv/bin/python
+import sys
+from pip._internal.cli.main import cli
+if __name__ == '__main__':
+    sys.argv[0] = sys.argv[0].removesuffix('.exe')
+    sys.exit(cli())
