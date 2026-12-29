@@ -1,0 +1,321 @@
+{
+  "info": {
+    "name": "OrderFlow API",
+    "description": "Collection Postman complète pour l'API OrderFlow.\n\n**Workflow de démo** :\n1. Login admin\n2. Voir les produits (public)\n3. Register customer\n4. Login customer\n5. Ajouter au panier\n6. Checkout\n7. Payer\n8. Login staff\n9. Expédier\n10. Livrer\n\n**Variables** : `baseUrl`, `access_token`, `refresh_token`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8000", "type": "string"},
+    {"key": "access_token", "value": "", "type": "string"},
+    {"key": "refresh_token", "value": "", "type": "string"},
+    {"key": "customer_username", "value": "alice", "type": "string"},
+    {"key": "customer_password", "value": "Alice123!", "type": "string"},
+    {"key": "staff_username", "value": "staff_marc", "type": "string"},
+    {"key": "staff_password", "value": "Staff123!", "type": "string"},
+    {"key": "admin_username", "value": "admin", "type": "string"},
+    {"key": "admin_password", "value": "Admin123!", "type": "string"},
+    {"key": "order_id", "value": "", "type": "string"},
+    {"key": "address_id", "value": "", "type": "string"},
+    {"key": "product_id", "value": "", "type": "string"}
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login Customer",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{customer_username}}\",\n  \"password\": \"{{customer_password}}\"\n}"
+            },
+            "url": {"raw": "{{baseUrl}}/api/auth/login/", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Access + refresh présents', () => {",
+                  "  pm.expect(data).to.have.property('access');",
+                  "  pm.expect(data).to.have.property('refresh');",
+                  "});",
+                  "pm.collectionVariables.set('access_token', data.access);",
+                  "pm.collectionVariables.set('refresh_token', data.refresh);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Staff",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{staff_username}}\",\n  \"password\": \"{{staff_password}}\"\n}"
+            },
+            "url": {"raw": "{{baseUrl}}/api/auth/login/", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('access_token', pm.response.json().access);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Me (profile)",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/auth/me/", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {"exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"]}
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Catalogue",
+      "item": [
+        {
+          "name": "Liste produits (public)",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{baseUrl}}/api/products/", "host": ["{{baseUrl}}"], "path": ["api", "products", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const data = pm.response.json();",
+                  "pm.test('Contient count et results', () => {",
+                  "  pm.expect(data).to.have.property('count');",
+                  "  pm.expect(data).to.have.property('results');",
+                  "});",
+                  "if (data.results && data.results.length > 0) {",
+                  "  pm.collectionVariables.set('product_id', data.results[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Filtrer par catégorie",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{baseUrl}}/api/products/?category=1", "host": ["{{baseUrl}}"], "path": ["api", "products", ""], "query": [{"key": "category", "value": "1"}]}
+          }
+        },
+        {
+          "name": "Recherche",
+          "request": {
+            "method": "GET",
+            "url": {"raw": "{{baseUrl}}/api/products/?search=iPhone", "host": ["{{baseUrl}}"], "path": ["api", "products", ""], "query": [{"key": "search", "value": "iPhone"}]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Adresses (customer)",
+      "item": [
+        {
+          "name": "Créer adresse",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Domicile\",\n  \"street\": \"1 rue de la Paix\",\n  \"city\": \"Paris\",\n  \"postal_code\": \"75001\",\n  \"country\": \"France\"\n}"
+            },
+            "url": {"raw": "{{baseUrl}}/api/addresses/", "host": ["{{baseUrl}}"], "path": ["api", "addresses", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('address_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lister mes adresses",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/addresses/", "host": ["{{baseUrl}}"], "path": ["api", "addresses", ""]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Panier",
+      "item": [
+        {
+          "name": "Voir mon panier",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/cart/", "host": ["{{baseUrl}}"], "path": ["api", "cart", ""]}
+          }
+        },
+        {
+          "name": "Ajouter au panier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"product\": {{product_id}},\n  \"quantity\": 2\n}"},
+            "url": {"raw": "{{baseUrl}}/api/cart/items/", "host": ["{{baseUrl}}"], "path": ["api", "cart", "items", ""]}
+          },
+          "event": [
+            {"listen": "test", "script": {"exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"]}}
+          ]
+        },
+        {
+          "name": "Checkout (créer commande)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "Authorization", "value": "Bearer {{access_token}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"shipping_address\": {{address_id}},\n  \"payment_method\": \"card\"\n}"},
+            "url": {"raw": "{{baseUrl}}/api/cart/checkout/", "host": ["{{baseUrl}}"], "path": ["api", "cart", "checkout", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const order = pm.response.json();",
+                  "pm.test('Statut pending', () => pm.expect(order.status).to.eql('pending'));",
+                  "pm.collectionVariables.set('order_id', order.id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Commandes",
+      "item": [
+        {
+          "name": "Mes commandes",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/orders/", "host": ["{{baseUrl}}"], "path": ["api", "orders", ""]}
+          }
+        },
+        {
+          "name": "Payer la commande",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/orders/{{order_id}}/pay/", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{order_id}}", "pay", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut paid', () => pm.expect(pm.response.json().status).to.eql('paid'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Expédier (staff)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/orders/{{order_id}}/ship/", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{order_id}}", "ship", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut shipped', () => pm.expect(pm.response.json().status).to.eql('shipped'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Livrer (staff)",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/orders/{{order_id}}/deliver/", "host": ["{{baseUrl}}"], "path": ["api", "orders", "{{order_id}}", "deliver", ""]}
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Statut delivered', () => pm.expect(pm.response.json().status).to.eql('delivered'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Stats (bonus)",
+      "item": [
+        {
+          "name": "CA total",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/stats/sales/", "host": ["{{baseUrl}}"], "path": ["api", "stats", "sales", ""]}
+          }
+        },
+        {
+          "name": "Stock en rupture",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": {"raw": "{{baseUrl}}/api/stats/stock/", "host": ["{{baseUrl}}"], "path": ["api", "stats", "stock", ""]}
+          }
+        }
+      ]
+    }
+  ]
+}

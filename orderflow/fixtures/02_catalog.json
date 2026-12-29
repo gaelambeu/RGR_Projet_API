@@ -1,0 +1,136 @@
+[
+  {
+    "model": "catalog.category",
+    "pk": 1,
+    "fields": {
+      "name": "Smartphones",
+      "slug": "smartphones",
+      "parent": null,
+      "description": "Téléphones mobiles et accessoires",
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 2,
+    "fields": {
+      "name": "Ordinateurs portables",
+      "slug": "ordinateurs-portables",
+      "parent": null,
+      "description": "Laptops et ultrabooks",
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 3,
+    "fields": {
+      "name": "Accessoires",
+      "slug": "accessoires",
+      "parent": null,
+      "description": "Câbles, chargeurs, coques",
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.category",
+    "pk": 4,
+    "fields": {
+      "name": "Smartphones Android",
+      "slug": "smartphones-android",
+      "parent": 1,
+      "description": "Sous-catégorie : smartphones Android",
+      "created_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 1,
+    "fields": {
+      "name": "iPhone 15",
+      "sku": "IPHONE-15-BLK",
+      "description": "Apple iPhone 15 128 Go noir",
+      "price": "999.00",
+      "stock": 10,
+      "is_active": true,
+      "category": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 2,
+    "fields": {
+      "name": "iPhone 15 Pro Max",
+      "sku": "IPHONE-15-PRO-MAX",
+      "description": "Apple iPhone 15 Pro Max 256 Go titane",
+      "price": "1479.00",
+      "stock": 5,
+      "is_active": true,
+      "category": 1,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 3,
+    "fields": {
+      "name": "MacBook Pro 14",
+      "sku": "MACBOOK-PRO-14",
+      "description": "MacBook Pro 14 M3 Pro 512 Go",
+      "price": "2499.00",
+      "stock": 3,
+      "is_active": true,
+      "category": 2,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 4,
+    "fields": {
+      "name": "Samsung Galaxy S24",
+      "sku": "SAMSUNG-S24",
+      "description": "Samsung Galaxy S24 256 Go",
+      "price": "899.00",
+      "stock": 8,
+      "is_active": true,
+      "category": 4,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 5,
+    "fields": {
+      "name": "Chargeur USB-C 65W",
+      "sku": "CHARGER-USB-C-65W",
+      "description": "Chargeur USB-C 65W universel",
+      "price": "39.00",
+      "stock": 50,
+      "is_active": true,
+      "category": 3,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "catalog.product",
+    "pk": 6,
+    "fields": {
+      "name": "Coque iPhone 15",
+      "sku": "CASE-IPHONE-15",
+      "description": "Coque de protection pour iPhone 15",
+      "price": "29.00",
+      "stock": 100,
+      "is_active": true,
+      "category": 3,
+      "created_at": "2025-01-01T00:00:00Z",
+      "updated_at": "2025-01-01T00:00:00Z"
+    }
+  }
+]

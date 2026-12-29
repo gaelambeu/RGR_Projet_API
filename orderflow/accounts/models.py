@@ -9,18 +9,7 @@ Contient :
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import RegexValidator
 from django.db import models, transaction
-
-
 class User(AbstractUser):
-    """
-    Utilisateur custom de la plateforme.
-
-    Étend AbstractUser pour conserver username/password/is_staff
-    (compatibilité admin Django), et ajoute :
-    - un rôle métier (admin/staff/customer)
-    - un téléphone
-    """
-
     class Role(models.TextChoices):
         ADMIN = "admin", "Administrateur"
         STAFF = "staff", "Employé"
